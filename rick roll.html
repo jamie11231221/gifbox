@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- 網頁標題與社群分享預覽偽裝（傳連結到 Line/Discord 時會顯示這個！） -->
+    <title>🎁 專屬神秘禮物領取中心</title>
+    <meta property="og:title" content="🎁 有人傳送了一份神秘禮物給你！">
+    <meta property="og:description" content="點擊領取你的專屬驚喜，限時 24 小時內有效。">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body {
+            font-family: 'Microsoft JhengHei', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            user-select: none;
+        }
+        /* 按鈕呼吸燈特效，誘惑對方點擊 */
+        @keyframes pulse-glow {
+            0%, 100% { box-shadow: 0 0 15px rgba(59, 130, 246, 0.5); transform: scale(1); }
+            50% { box-shadow: 0 0 30px rgba(59, 130, 246, 0.9); transform: scale(1.03); }
+        }
+        .bait-btn {
+            animation: pulse-glow 2s infinite;
+        }
+    </style>
+</head>
+<body class="text-white min-h-screen flex items-center justify-center p-4 overflow-hidden">
+
+    <!-- ========================================== -->
+    <!-- 1. 誘餌畫面（對方點開網址第一眼看到的畫面） -->
+    <!-- ========================================== -->
+    <div id="bait-screen" class="bg-slate-800/90 border border-slate-700 backdrop-blur-md rounded-3xl p-8 max-w-md w-full text-center shadow-2xl transition-all duration-500">
+        <div class="w-20 h-20 bg-blue-500/20 text-blue-400 rounded-full flex items-center justify-center mx-auto mb-6 text-4xl border border-blue-500/30">
+            🎁
+        </div>
+        
+        <!-- 你可以自由修改這裡的標題與內文來騙朋友！ -->
+        <h1 id="custom-title" class="text-2xl md:text-3xl font-black mb-3 tracking-wide text-white">
+            你收到一份神秘禮物！
+        </h1>
+        <p id="custom-desc" class="text-slate-300 text-sm md:text-base mb-8 leading-relaxed">
+            系統已完成安全驗證。請點擊下方按鈕以開啟你的專屬驚喜內容（建議開啟音效以獲得最佳體驗）。
+        </p>
+
+        <!-- 核心誘餌按鈕：點擊後觸發 Rick Roll -->
+        <button id="trigger-btn" class="bait-btn w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold py-4 px-8 rounded-2xl text-lg cursor-pointer transition">
+            ✨ 立即開啟禮物
+        </button>
+
+        <p class="text-xs text-slate-500 mt-6">
+            安全加密連線 • 驗證碼 #8964-XK9
+        </p>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 2. 惡搞揭曉畫面（按下按鈕後全螢幕播放影片） -->
+    <!-- ========================================== -->
+    <div id="rickroll-screen" class="fixed inset-0 bg-black hidden flex-col items-center justify-center z-50">
+        <!-- 頂部嘲諷橫幅 -->
+        <div class="w-full bg-red-600 text-white text-center py-3 px-4 font-black text-lg md:text-2xl tracking-wider animate-bounce shadow-lg z-10">
+            🤣 恭喜你被 Rick Roll 了！Never Gonna Give You Up! 🤣
+        </div>
+
+        <!-- YouTube 影片容器 -->
+        <div class="w-full flex-1 flex items-center justify-center p-2 md:p-6">
+            <div class="w-full max-w-4xl aspect-video rounded-2xl overflow-hidden shadow-2xl border-2 border-slate-700 bg-black">
+                <!-- iframe 會在按下按鈕時才動態載入，確保 100% 有聲音自動播放 -->
+                <div id="video-container" class="w-full h-full"></div>
+            </div>
+        </div>
+
+        <!-- 底部分享按鈕，讓受害者去騙下一個人 -->
+        <div class="pb-6 px-4 text-center">
+            <button id="copy-link-btn" class="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600 px-6 py-2.5 rounded-full text-sm font-bold cursor-pointer transition">
+                📋 複製網址去整下一個朋友
+            </button>
+            <p id="copy-toast" class="text-green-400 text-xs mt-2 opacity-0 transition-opacity">
+                網址已複製！快傳給你的朋友吧！
+            </p>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 3. 互動邏輯區
+        // ==========================================
+        const triggerBtn = document.getElementById('trigger-btn');
+        const baitScreen = document.getElementById('bait-screen');
+        const rickrollScreen = document.getElementById('rickroll-screen');
+        const videoContainer = document.getElementById('video-container');
+        const copyLinkBtn = document.getElementById('copy-link-btn');
+        const copyToast = document.getElementById('copy-toast');
+
+        // 經典 Rick Astley - Never Gonna Give You Up 官方影片 ID
+        const RICK_ROLL_VIDEO_ID = "dQw4w9WgXcQ";
+
+        triggerBtn.addEventListener('click', () => {
+            // 1. 隱藏誘餌畫面，顯示惡搞畫面
+            baitScreen.classList.add('hidden');
+            rickrollScreen.classList.remove('hidden');
+            rickrollScreen.classList.add('flex');
+
+            // 2. 動態插入 YouTube 嵌入播放器（因為有使用者點擊事件，autoplay=1 加上聲音會順利啟動！）
+            videoContainer.innerHTML = `
+                <iframe 
+                    class="w-full h-full"
+                    src="https://www.youtube.com/embed/${RICK_ROLL_VIDEO_ID}?autoplay=1&rel=0&showinfo=0&controls=1" 
+                    title="YouTube video player" 
+                    frameborder="0" 
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
+                    allowfullscreen>
+                </iframe>
+            `;
+
+            // 3. 順便把網頁標題也改掉
+            document.title = "🤣 Never Gonna Give You Up!";
+        });
+
+        // 複製當前網址功能（使用相容性最高的寫法，避免權限錯誤）
+        copyLinkBtn.addEventListener('click', () => {
+            const tempInput = document.createElement('input');
+            tempInput.value = window.location.href;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            copyToast.style.opacity = '1';
+            setTimeout(() => {
+                copyToast.style.opacity = '0';
+            }, 3000);
+        });
+    </script>
+</body>
+</html>
