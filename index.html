@@ -57,15 +57,14 @@
     <!-- ========================================== -->
     <div id="rickroll-screen" class="fixed inset-0 bg-black hidden flex-col items-center justify-center z-50">
         <!-- 頂部嘲諷橫幅 -->
-        <div class="w-full bg-red-600 text-white text-center py-3 px-4 font-black text-lg md:text-2xl tracking-wider animate-bounce shadow-lg z-10">
-            🤣 恭喜你被 Rick Roll 了！Never Gonna Give You Up! 🤣
-        </div>
-
-        <!-- YouTube 影片容器 -->
+        <!-- 影片容器 -->
         <div class="w-full flex-1 flex items-center justify-center p-2 md:p-6">
             <div class="w-full max-w-4xl aspect-video rounded-2xl overflow-hidden shadow-2xl border-2 border-slate-700 bg-black">
-                <!-- iframe 會在按下按鈕時才動態載入，確保 100% 有聲音自動播放 -->
-                <div id="video-container" class="w-full h-full"></div>
+                <!-- 直接播放上傳到 GitHub 同一個資料夾裡的 rickroll.mp4 影片檔 -->
+                <video id="prank-video" class="w-full h-full object-contain" controls loop playsinline>
+                    <source src="rickroll.mp4" type="video/mp4">
+                    您的瀏覽器不支援影片播放。
+                </video>
             </div>
         </div>
 
@@ -87,12 +86,9 @@
         const triggerBtn = document.getElementById('trigger-btn');
         const baitScreen = document.getElementById('bait-screen');
         const rickrollScreen = document.getElementById('rickroll-screen');
-        const videoContainer = document.getElementById('video-container');
+        const prankVideo = document.getElementById('prank-video');
         const copyLinkBtn = document.getElementById('copy-link-btn');
         const copyToast = document.getElementById('copy-toast');
-
-        // 經典 Rick Astley - Never Gonna Give You Up 官方影片 ID
-        const RICK_ROLL_VIDEO_ID = "dQw4w9WgXcQ";
 
         triggerBtn.addEventListener('click', () => {
             // 1. 隱藏誘餌畫面，顯示惡搞畫面
@@ -100,17 +96,9 @@
             rickrollScreen.classList.remove('hidden');
             rickrollScreen.classList.add('flex');
 
-            // 2. 動態插入 YouTube 嵌入播放器（因為有使用者點擊事件，autoplay=1 加上聲音會順利啟動！）
-            videoContainer.innerHTML = `
-                <iframe 
-                    class="w-full h-full"
-                    src="https://www.youtube.com/embed/${RICK_ROLL_VIDEO_ID}?autoplay=1&rel=0&showinfo=0&controls=1" 
-                    title="YouTube video player" 
-                    frameborder="0" 
-                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" 
-                    allowfullscreen>
-                </iframe>
-            `;
+            // 2. 音量開到最大並立即播放你的 MP4 影片（100% 不會被 YouTube 阻擋！）
+            prankVideo.volume = 1.0;
+            prankVideo.play();
 
             // 3. 順便把網頁標題也改掉
             document.title = "🤣 Never Gonna Give You Up!";
